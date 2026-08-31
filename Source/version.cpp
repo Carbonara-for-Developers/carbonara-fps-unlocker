@@ -1,4 +1,4 @@
-#include "AFU.h"
+#include "cfu.h"
 
 #include <Windows.h>
 
@@ -10,7 +10,7 @@
 
 bool HttpRequest(const char *url, std::string &response)
 {
-	if (HINTERNET internet = InternetOpenA("unknownluau/atherafpsunlocker", INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, NULL))
+	if (HINTERNET internet = InternetOpenA("unknownluau/carbonarafpsunlocker", INTERNET_OPEN_TYPE_PRECONFIG, NULL, NULL, NULL))
 	{
 		if (HINTERNET request = InternetOpenUrlA(internet, url, NULL, 0, INTERNET_FLAG_NO_UI | INTERNET_FLAG_NO_CACHE_WRITE, NULL))
 		{
@@ -60,7 +60,7 @@ bool CheckForUpdates()
 	if (latest_version != AFU_VERSION)
 	{
 		char buffer[256];
-		sprintf_s(buffer, "A new version of Athera FPS Unlocker is available.\n\nCurrent Version: %s\nLatest Version: %s\n\nVisit download page?", AFU_VERSION, latest_version.c_str());
+		sprintf_s(buffer, "A new version of carbonara FPS Unlocker is available.\n\nCurrent Version: %s\nLatest Version: %s\n\nVisit download page?", AFU_VERSION, latest_version.c_str());
 
 		if (MessageBoxA(NULL, buffer, "Update Check", MB_YESNOCANCEL | MB_ICONEXCLAMATION) == IDYES)
 		{

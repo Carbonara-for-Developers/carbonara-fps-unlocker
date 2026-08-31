@@ -1,5 +1,5 @@
 #include "settings.h"
-#include "AFU.h"
+#include "cfu.h"
 
 #include <string>
 #include <iostream>
@@ -9,15 +9,22 @@
 
 std::string SettingsPath()
 {
-	const char* appdata = std::getenv("APPDATA");
-	if (appdata)
+	const char* localAppData = std::getenv("LOCALAPPDATA");
+	if (localAppData)
 	{
-		std::filesystem::path path = appdata;
-		path /= "AtheraFPSUnlocker";
+		std::filesystem::path path = localAppData;
+		path /= "Carbonara";
+		path /= "fpsunlocker"; // %localappdata%/Carbonara/fpsunlocker (where the clients are too)
+		// it dont matter if you just delete the Carbonara parent folder, it makes it itself.
+		// ...and will get flagged by antiviruses, especially windows defender. its ass use idk malwarebytes
+
 		std::filesystem::create_directories(path);
 		path /= "settings";
+
 		return path.string();
 	}
+
+	return {};
 }
 
 namespace Settings

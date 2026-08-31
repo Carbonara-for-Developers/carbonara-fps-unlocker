@@ -6,7 +6,7 @@
 #include "ui.h"
 #include "resource.h"
 #include "settings.h"
-#include "AFU.h"
+#include "cfu.h"
 
 #define AFU_TRAYICON			WM_APP + 1
 #define AFU_TRAYMENU_APC		WM_APP + 2
@@ -59,8 +59,8 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			AppendMenu(popup, MF_STRING | MF_GRAYED, AFU_TRAYMENU_APC, buffer);
 			AppendMenu(popup, MF_SEPARATOR, 0, NULL);
 
-			AppendMenu(popup, MF_STRING | (Settings::UnlockClient ? MF_CHECKED : 0), AFU_TRAYMENU_CLIENT, "Unlock Athera Player");
-			AppendMenu(popup, MF_STRING | (Settings::UnlockStudio ? MF_CHECKED : 0), AFU_TRAYMENU_STUDIO, "Unlock Athera Studio");
+			AppendMenu(popup, MF_STRING | (Settings::UnlockClient ? MF_CHECKED : 0), AFU_TRAYMENU_CLIENT, "Unlock carbonara Player");
+			AppendMenu(popup, MF_STRING | (Settings::UnlockStudio ? MF_CHECKED : 0), AFU_TRAYMENU_STUDIO, "Unlock carbonara Studio");
 			AppendMenu(popup, MF_STRING | (Settings::CheckForUpdates ? MF_CHECKED : 0), AFU_TRAYMENU_AFU, "Check for Updates");
 
 			HMENU submenu = CreatePopupMenu();
@@ -200,7 +200,7 @@ void UI::CreateHiddenConsole()
 	}
 
 #ifdef _WIN64
-	SetConsoleTitleA("Athera FPS Unlocker " AFU_VERSION " Console");
+	SetConsoleTitleA("carbonara FPS Unlocker " AFU_VERSION " Console");
 #endif
 
 	SetConsoleVisible(false);
@@ -235,7 +235,7 @@ int UI::Start(HINSTANCE instance, LPTHREAD_START_ROUTINE watchthread)
 
 	RegisterClassEx(&wcex);
 
-	UI::Window = CreateWindow("AFUClass", "Athera FPS Unlocker", 0, 0, 0, 0, 0, NULL, NULL, instance, NULL);
+	UI::Window = CreateWindow("AFUClass", "carbonara FPS Unlocker", 0, 0, 0, 0, 0, NULL, NULL, instance, NULL);
 	if (!UI::Window)
 		return 0;
 
@@ -245,7 +245,7 @@ int UI::Start(HINSTANCE instance, LPTHREAD_START_ROUTINE watchthread)
 	NotifyIconData.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
 	NotifyIconData.uCallbackMessage = AFU_TRAYICON;
 	NotifyIconData.hIcon = LoadIcon(instance, MAKEINTRESOURCE(IDI_ICON1));
-	strcpy_s(NotifyIconData.szTip, "Athera FPS Unlocker");
+	strcpy_s(NotifyIconData.szTip, "carbonara FPS Unlocker");
 
 	Shell_NotifyIcon(NIM_ADD, &NotifyIconData);
 

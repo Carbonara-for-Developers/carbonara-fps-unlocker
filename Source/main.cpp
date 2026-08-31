@@ -11,26 +11,26 @@
 
 #include "ui.h"
 #include "settings.h"
-#include "AFU.h"
+#include "cfu.h"
 #include "procutil.h"
 #include "sigscan.h"
 
 HANDLE SingletonMutex;
 
-std::vector<HANDLE> GetAtheraProcesses(bool include_client = true, bool include_studio = true)
+std::vector<HANDLE> GetcarbonaraProcesses(bool include_client = true, bool include_studio = true)
 {
 	std::vector<HANDLE> result;
 	if (include_client)
 	{
-		for (HANDLE handle : ProcUtil::GetProcessesByImageName("AtheraPlayerBeta.exe")) result.emplace_back(handle);
+		for (HANDLE handle : ProcUtil::GetProcessesByImageName("carbonaraPlayerBeta.exe")) result.emplace_back(handle);
 	}
-	if (include_studio) for (HANDLE handle : ProcUtil::GetProcessesByImageName("AtheraStudioBeta.exe")) result.emplace_back(handle);
+	if (include_studio) for (HANDLE handle : ProcUtil::GetProcessesByImageName("carbonaraStudioBeta.exe")) result.emplace_back(handle);
 	return result;
 }
 
-HANDLE GetAtheraProcess()
+HANDLE GetcarbonaraProcess()
 {
-	auto processes = GetAtheraProcesses();
+	auto processes = GetcarbonaraProcesses();
 
 	if (processes.empty())
 		return NULL;
@@ -121,7 +121,7 @@ const void *FindTaskScheduler(HANDLE process, const char **error = nullptr)
 			}
 			else
 			{
-				if (error) *error = "Failed to get process base! Please restart Athera FPS Unlocker.";
+				if (error) *error = "Failed to get process base! Please restart carbonara FPS Unlocker.";
 				return nullptr;
 			}
 		}
@@ -202,7 +202,7 @@ void NotifyError(const char* title, const char* error)
 	}
 }
 
-struct AtheraProcess
+struct carbonaraProcess
 {
 	HANDLE handle = NULL;
 	const void *ts_ptr = nullptr;
@@ -233,7 +233,7 @@ struct AtheraProcess
 			{
 				if (error) retries_left = 0;
 				if (retries_left-- <= 0)
-					NotifyError("atherafpsunlocker Error", error ? error : "Unable to find TaskScheduler! This is probably due to a Athera update-- watch the github for any patches or a fix.");
+					NotifyError("carbonarafpsunlocker Error", error ? error : "Unable to find TaskScheduler! This is probably due to a carbonara update-- watch the github for any patches or a fix.");
 				return;
 			}
 		}
@@ -250,7 +250,7 @@ struct AtheraProcess
 					if (delay_offset == -1)
 					{
 						if (retries_left-- <= 0)
-							NotifyError("atherafpsunlocker Error", "Variable scan failed! This is probably due to a Athera update-- watch the github for any patches or a fix.");
+							NotifyError("carbonarafpsunlocker Error", "Variable scan failed! This is probably due to a carbonara update-- watch the github for any patches or a fix.");
 						return;
 					}
 
@@ -267,9 +267,9 @@ struct AtheraProcess
 			}
 			catch (ProcUtil::WindowsException& e)
 			{
-				printf("[%p] AtheraProcess::Tick failed: %s (%d)\n", handle, e.what(), e.GetLastError());
+				printf("[%p] carbonaraProcess::Tick failed: %s (%d)\n", handle, e.what(), e.GetLastError());
 				if (retries_left-- <= 0)
-					NotifyError("atherafpsunlocker Error", "An exception occurred while performing the variable scan.");
+					NotifyError("carbonarafpsunlocker Error", "An exception occurred while performing the variable scan.");
 			}
 		}
 	}
@@ -287,13 +287,13 @@ struct AtheraProcess
 			}
 			catch (ProcUtil::WindowsException &e)
 			{
-				printf("[%p] AtheraProcess::SetFPSCap failed: %s (%d)\n", handle, e.what(), e.GetLastError());
+				printf("[%p] carbonaraProcess::SetFPSCap failed: %s (%d)\n", handle, e.what(), e.GetLastError());
 			}
 		}
 	}
 };
 
-std::unordered_map<DWORD, AtheraProcess> AttachedProcesses;
+std::unordered_map<DWORD, carbonaraProcess> AttachedProcesses;
 
 void SetFPSCapExternal(double value)
 {
@@ -315,7 +315,7 @@ DWORD WINAPI WatchThread(LPVOID)
 
 	while (1)
 	{
-		auto processes = GetAtheraProcesses(Settings::UnlockClient, Settings::UnlockStudio);
+		auto processes = GetcarbonaraProcesses(Settings::UnlockClient, Settings::UnlockStudio);
 
 		for (auto& process : processes)
 		{
@@ -324,11 +324,11 @@ DWORD WINAPI WatchThread(LPVOID)
 			if (AttachedProcesses.find(id) == AttachedProcesses.end())
 			{
 				printf("Injecting into new process %p (pid %d)\n", process, id);
-				AtheraProcess athera_process;
+				carbonaraProcess carbonara_process;
 
-				athera_process.Attach(process, 3);
+				carbonara_process.Attach(process, 3);
 
-				AttachedProcesses[id] = athera_process;
+				AttachedProcesses[id] = carbonara_process;
 
 				printf("New size: %zu\n", AttachedProcesses.size());
 			}
@@ -396,21 +396,21 @@ int CALLBACK WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 	{
 		UI::ToggleConsole();
 
-		printf("Waiting for Athera...\n");
+		printf("Waiting for carbonara...\n");
 
 		HANDLE process;
 
 		do
 		{
 			Sleep(100);
-			process = GetAtheraProcess();
+			process = GetcarbonaraProcess();
 		}
 		while (!process);
 
-		printf("Found Athera...\n");
+		printf("Found carbonara...\n");
 		printf("Attaching...\n");
 
-		if (!AtheraProcess().Attach(process, 0))
+		if (!carbonaraProcess().Attach(process, 0))
 		{
 			printf("\nERROR: unable to attach to process\n");
 			pause();
@@ -429,7 +429,7 @@ int CALLBACK WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 	{
 		if (CheckRunning())
 		{
-			MessageBoxA(NULL, "Athera FPS Unlocker is already running", "Error", MB_OK);
+			MessageBoxA(NULL, "carbonara FPS Unlocker is already running", "Error", MB_OK);
 		}
 		else
 		{
